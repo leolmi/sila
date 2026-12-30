@@ -1,0 +1,23 @@
+{
+  "name": "sila",
+  "version": "0.1.0",
+  "description": "Scansiona e ripulisce le pagine con gli scanner riconosciuti da Windows",
+  "type": "module",
+  "scripts": {
+    "postinstall": "neu update",
+    "setup": "neu update",
+    "dev": "neu run",
+    "test": "node --test test/*.test.js",
+    "build": "neu build --embed-resources --clean",
+    "package": "npm run build && node scripts/package.js",
+    "release": "node scripts/release.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED",
+  "private": true,
+  "devDependencies": {
+    "@neutralinojs/neu": "^11.8.0"
+  }
+}

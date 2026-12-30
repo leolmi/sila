@@ -1,0 +1,55 @@
+{
+  "$schema": "https://raw.githubusercontent.com/neutralinojs/neutralinojs/main/schemas/neutralino.config.schema.json",
+  "applicationId": "it.leo.sila",
+  "version": "0.1.0",
+  "defaultMode": "window",
+  "documentRoot": "/resources/",
+  "url": "/",
+  "enableServer": true,
+  "enableNativeAPI": true,
+  "tokenSecurity": "none",
+  "logging": {
+    "enabled": false,
+    "writeToLogFile": false
+  },
+  "nativeAllowList": [
+    "app.*",
+    "filesystem.readFile",
+    "filesystem.readBinaryFile",
+    "filesystem.writeFile",
+    "filesystem.writeBinaryFile",
+    "filesystem.createDirectory",
+    "filesystem.readDirectory",
+    "filesystem.remove",
+    "filesystem.getAbsolutePath",
+    "os.showMessageBox",
+    "os.showFolderDialog",
+    "os.open",
+    "os.getPath",
+    "os.execCommand"
+  ],
+  "modes": {
+    "window": {
+      "title": "sila",
+      "icon": "/resources/icons/app.png",
+      "width": 720,
+      "height": 860,
+      "minWidth": 480,
+      "minHeight": 520,
+      "enableInspector": false,
+      "exitProcessOnClose": true,
+      "center": true,
+      "injectGlobals": true
+    }
+  },
+  "cli": {
+    "binaryName": "sila",
+    "resourcesPath": "/resources/",
+    "extensionsPath": "/extensions/",
+    "clientLibrary": "/resources/js/neutralino.js",
+    "binaryVersion": "6.10.0",
+    "clientVersion": "6.10.0"
+  },
+  "applicationName": "sila",
+  "description": "Scansiona e ripulisce le pagine con gli scanner riconosciuti da Windows"
+}

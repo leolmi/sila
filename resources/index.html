@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <title>sila</title>
+  <link rel="icon" href="icons/app.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <h1>sila</h1>
+    <select id="scanner" data-i18n-title="scanner"></select>
+    <button id="refresh" class="btn icon-btn" data-i18n-title="refresh"><span class="icon" style="--icon: url(icons/restart_alt.svg)"></span></button>
+    <span class="spacer"></span>
+    <button id="folder" class="btn icon-btn" data-i18n-title="openFolder"><span class="icon" style="--icon: url(icons/folder_open.svg)"></span></button>
+    <button id="settings-btn" class="btn icon-btn" data-i18n-title="settings"><span class="icon" style="--icon: url(icons/settings.svg)"></span></button>
+  </header>
+
+  <main>
+    <span id="empty" class="icon" style="--icon: url(icons/document_scanner.svg)"></span>
+    <img id="preview" alt="" data-i18n-title="openImage" hidden />
+  </main>
+
+  <footer>
+    <p id="status" role="status"></p>
+    <div class="modes">
+      <button id="color" class="btn mode" disabled><span class="swatch color"></span><span data-i18n="color"></span></button>
+      <button id="gray" class="btn mode" disabled><span class="swatch gray"></span><span data-i18n="gray"></span></button>
+    </div>
+  </footer>
+
+  <dialog id="settings">
+    <form method="dialog">
+      <h2 data-i18n="settings"></h2>
+      <label class="row"><span class="grow" data-i18n="language"></span>
+        <select id="setting-language"><option value="system" data-i18n="system"></option><option value="it">Italiano</option><option value="en">English</option></select>
+      </label>
+      <label class="row"><span class="grow" data-i18n="theme"></span>
+        <select id="setting-theme"><option value="system" data-i18n="system"></option><option value="light" data-i18n="light"></option><option value="dark" data-i18n="dark"></option></select>
+      </label>
+      <label class="row"><span class="grow" data-i18n="format"></span>
+        <select id="setting-format"><option value="png">PNG</option><option value="jpg">JPG</option></select>
+      </label>
+      <div class="row">
+        <span class="grow"><span data-i18n="outputFolder"></span><br /><small id="output-dir"></small></span>
+        <button type="button" id="btn-output-dir" class="btn" data-i18n="change"></button>
+      </div>
+      <label class="check"><input type="checkbox" id="setting-check-updates" /> <span data-i18n="checkOnStart"></span></label>
+      <div class="row">
+        <span class="grow" id="app-version"></span>
+        <button type="button" id="btn-check-updates" class="btn" data-i18n="checkNow"></button>
+      </div>
+      <div class="actions"><button class="btn" data-i18n="close"></button></div>
+    </form>
+  </dialog>
+
+  <dialog id="update">
+    <form method="dialog">
+      <h2 data-i18n="newVersion"></h2>
+      <p id="update-text"></p>
+      <pre id="update-notes"></pre>
+      <p id="update-blocker" class="update-blocker"></p>
+      <div class="actions">
+        <button value="skip" class="btn" data-i18n="skip"></button>
+        <button value="page" class="btn" data-i18n="openPage"></button>
+        <button value="later" class="btn" data-i18n="later"></button>
+        <button value="install" class="btn primary" id="btn-install-update" data-i18n="install"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/neutralino.js"></script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

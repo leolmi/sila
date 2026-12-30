@@ -1,0 +1,23 @@
+.idea/
+node_modules/
+*.log
+bin/
+dist/
+.tmp/
+resources/js/neutralino.js
+neutralinojs.log
+.storage/
+release/
+resources/js/neutralino.d.ts
+tmp/
+# scansioni: mai nel repository (possono contenere dati personali)
+scansion*
+scan-*
+*.jpg
+*.jpeg
+*.png
+*.bmp
+*.tif
+*.tiff
+*.pdf
+!resources/icons/app.png
