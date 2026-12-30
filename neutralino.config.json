@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/neutralinojs/neutralinojs/main/schemas/neutralino.config.schema.json",
   "applicationId": "it.leo.sila",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "defaultMode": "window",
   "documentRoot": "/resources/",
   "url": "/",
@@ -22,8 +22,10 @@
     "filesystem.readDirectory",
     "filesystem.remove",
     "filesystem.getAbsolutePath",
+    "filesystem.getStats",
     "os.showMessageBox",
     "os.showFolderDialog",
+    "os.showOpenDialog",
     "os.open",
     "os.getPath",
     "os.execCommand"

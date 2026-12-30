@@ -2,14 +2,18 @@ import { listScanners, scan, DPI } from './scanner.js';
 import { cleanScan } from './imaging.js';
 import { FORMATS } from './encode.js';
 import { t, setLanguage } from './i18n.js';
+import { sendToMuko } from './muko.js';
 import { compareVersions, latestRelease, updateBlocker, installUpdate, finishUpdate, loadSettings, saveSetting } from './updater.js';
 
 const UPDATE_STARTUP_DELAY = 3000;
+const THUMB_HEIGHT = 192;  // il doppio di quella mostrata, per gli schermi ad alta densità
 
 const $ = (id) => document.getElementById(id);
 const buttons = [$('color'), $('gray')];
 let working = false;
-let savedPath = null;
+/** Scansioni della sessione, in ordine: { path, url (immagine), thumb (miniatura) }. */
+const scans = [];
+let current = null;
 
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => setTimeout(r)));
 
@@ -27,7 +31,7 @@ function setWorking(on) {
   working = on;
   document.body.classList.toggle('working', on);
   for (const b of buttons) b.disabled = on || !$('scanner').value;
-  $('scanner').disabled = $('refresh').disabled = on;
+  $('scanner').disabled = $('refresh').disabled = $('to-muko').disabled = on;
 }
 
 // ---------- scanner ----------
@@ -90,6 +94,84 @@ function fileName(ext) {
   return `scan-${d.getFullYear()}${two(d.getMonth() + 1)}${two(d.getDate())}-${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}.${ext}`;
 }
 
+// ---------- sessione ----------
+
+async function thumbnail(canvas) {
+  const small = new OffscreenCanvas(Math.max(1, Math.round((canvas.width * THUMB_HEIGHT) / canvas.height)), THUMB_HEIGHT);
+  const ctx = small.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(canvas, 0, 0, small.width, small.height);
+  return URL.createObjectURL(await small.convertToBlob({ type: 'image/jpeg', quality: 0.85 }));
+}
+
+/** Mostra una scansione a tutta pagina (null = nessuna). */
+function showScan(scanned) {
+  current = scanned;
+  const preview = $('preview');
+  if (scanned) preview.src = scanned.url;
+  else preview.removeAttribute('src');
+  preview.hidden = !scanned;
+  $('empty').hidden = !!scanned;
+  renderScans();
+}
+
+function renderScans() {
+  $('session').hidden = !scans.length;
+  $('scans').replaceChildren(...scans.map((s, i) => {
+    const n = i + 1;
+    const li = document.createElement('li');
+    li.innerHTML = `<button class="scan"><img alt="" /><span class="n">${n}</span></button>
+      <button class="scan-close"><span class="icon" style="--icon: url(icons/close.svg)"></span></button>`;
+    const [open, close] = li.querySelectorAll('button');
+    li.querySelector('img').src = s.thumb;
+    open.title = t('showScan', { n });
+    open.setAttribute('aria-label', open.title);
+    open.setAttribute('aria-current', s === current);
+    open.onclick = () => {
+      showScan(s);
+      if (!working) setStatus('saved', { path: s.path });
+    };
+    close.title = t('closeScan', { n });
+    close.setAttribute('aria-label', close.title);
+    close.onclick = () => closeScans([s]);
+    return li;
+  }));
+  // la miniatura può non essere ancora caricata: si scorre quando ha la sua larghezza
+  const active = $('scans').querySelector('[aria-current=true]');
+  active?.querySelector('img').decode().catch(() => {}).then(() => active.scrollIntoView({ block: 'nearest', inline: 'nearest' }));
+}
+
+/** Toglie le scansioni dalla sessione; i file salvati restano. */
+function closeScans(list) {
+  const at = scans.indexOf(current);
+  for (const s of list) {
+    scans.splice(scans.indexOf(s), 1);
+    URL.revokeObjectURL(s.url);
+    URL.revokeObjectURL(s.thumb);
+  }
+  showScan(scans.includes(current) ? current : scans[Math.min(at, scans.length - 1)] ?? null);
+  if (!working) setStatus(...(current ? ['saved', { path: current.path }] : ['ready']));
+}
+
+async function openInMuko() {
+  if (working) return;
+  setWorking(true);
+  setStatus('openingMuko');
+  try {
+    if (await sendToMuko(scans.map((s) => s.path))) setStatus('sentToMuko');
+    else setStatus('saved', { path: current.path });
+  } catch (err) {
+    setStatus(messageOf(err), {}, true);
+  } finally {
+    setWorking(false);
+  }
+}
+
+$('to-muko').onclick = openInMuko;
+$('close-all').onclick = () => closeScans([...scans]);
+
+// ---------- avvio della scansione ----------
+
 async function startScan(gray) {
   if (working) return;
   const id = $('scanner').value;
@@ -101,15 +183,13 @@ async function startScan(gray) {
     setStatus('cleaning');
     await nextFrame();
     const format = FORMATS[(await loadSettings()).format] || FORMATS.png;
-    const image = await encode(await process(bytes, gray), format);
+    const canvas = await process(bytes, gray);
+    const image = await encode(canvas, format);
     const path = `${await outputDir()}\\${fileName(format.ext)}`;
     await Neutralino.filesystem.writeBinaryFile(path, image.buffer);
-    savedPath = path;
-    const preview = $('preview');
-    if (preview.src) URL.revokeObjectURL(preview.src);
-    preview.src = URL.createObjectURL(new Blob([image], { type: format.type }));
-    preview.hidden = false;
-    $('empty').hidden = true;
+    const scanned = { path, url: URL.createObjectURL(new Blob([image], { type: format.type })), thumb: await thumbnail(canvas) };
+    scans.push(scanned);
+    showScan(scanned);
     setStatus('saved', { path });
   } catch (err) {
     setStatus(messageOf(err), {}, true);
@@ -121,7 +201,7 @@ async function startScan(gray) {
 $('color').onclick = () => startScan(false);
 $('gray').onclick = () => startScan(true);
 $('refresh').onclick = refreshScanners;
-$('preview').onclick = () => savedPath && Neutralino.os.open(savedPath);
+$('preview').onclick = () => current && Neutralino.os.open(current.path);
 $('folder').onclick = async () => Neutralino.os.open(await outputDir());
 
 // ---------- impostazioni ----------
@@ -137,6 +217,7 @@ function applyLanguage() {
   setLanguage($('setting-language').value);
   $('app-version').textContent = t('version', { version: NL_APPVERSION });
   if (status) setStatus(status.key, status.params, status.error);
+  renderScans();
   const placeholder = $('scanner').options[0];
   if (placeholder && !placeholder.value) placeholder.textContent = t(working ? 'searching' : 'noScanner');
 }

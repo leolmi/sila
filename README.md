@@ -10,6 +10,8 @@ Scansiona una pagina e la ripulisce: toglie i bordi scuri lasciati dalla luce de
 
 Scarica `sila-win_x64.exe` dalle [release](https://github.com/leolmi/sila/releases), metti il foglio sul vetro e scegli **Colori** o **Bianco e nero**. La pagina è salvata a 300 dpi in `Immagini\Sila`; cartella, formato (PNG o JPG), lingua e tema si cambiano nelle impostazioni.
 
+Le scansioni successive si aggiungono in fila sotto l'anteprima: un clic su una miniatura la riporta a tutta pagina, la × la chiude (il file resta salvato). **PDF con muko** le apre tutte, nell'ordine, in [muko](https://github.com/leolmi/muko) per farne un unico PDF.
+
 ## Sviluppo
 
 ```
