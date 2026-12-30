@@ -16,6 +16,6 @@ App Windows che scansiona una pagina (colori o scala di grigi) con gli scanner r
 
 ## Convenzioni
 - Messaggi e commenti in italiano; ogni testo dell'interfaccia passa da `i18n.js`
-- MAI scansioni nel repository: immagini e PDF sono in `.gitignore` (tranne `resources/icons/app.png`), prove solo in `tmp/`
+- MAI scansioni nel repository: immagini e PDF sono in `.gitignore` (tranne `resources/icons/app.png` e `docs/screenshot.png`, che mostra una pagina inventata), prove solo in `tmp/`
 - Rilascio: versione in `package.json` e `neutralino.config.json`, commit e push, `npm run package`, `npm run release`
 - `neu build` usa e cancella `.tmp/`: file di lavoro in `tmp/`

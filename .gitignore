@@ -21,3 +21,5 @@ scan-*
 *.tiff
 *.pdf
 !resources/icons/app.png
+# schermata del README, con una pagina inventata
+!docs/screenshot.png
